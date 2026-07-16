@@ -1,574 +1,534 @@
 import {
+  AnimatePresence,
   motion,
+  useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import {
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  Menu,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  capabilities,
+  experienceStats,
+  profile,
+  projects,
+  type PortfolioProject,
+} from "./data/portfolioData";
 
-const heroPortrait =
-  "https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png";
+const ease = [0.22, 1, 0.36, 1] as const;
 
-const aboutImages = [
-  {
-    src: "https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png",
-    className:
-      "top-[4%] left-[1%] sm:left-[2%] md:left-[4%] w-[120px] sm:w-[160px] md:w-[210px]",
-    delay: 0.1,
-    x: -80,
-  },
-  {
-    src: "https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png",
-    className:
-      "bottom-[8%] left-[3%] sm:left-[6%] md:left-[10%] w-[100px] sm:w-[140px] md:w-[180px]",
-    delay: 0.25,
-    x: -80,
-  },
-  {
-    src: "https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png",
-    className:
-      "top-[4%] right-[1%] sm:right-[2%] md:right-[4%] w-[120px] sm:w-[160px] md:w-[210px]",
-    delay: 0.15,
-    x: 80,
-  },
-  {
-    src: "https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png",
-    className:
-      "bottom-[8%] right-[3%] sm:right-[6%] md:right-[10%] w-[130px] sm:w-[170px] md:w-[220px]",
-    delay: 0.3,
-    x: 80,
-  },
-];
+function getAssetPath(path: string) {
+  const baseUrl = (import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL;
+  return `${baseUrl}${path}`;
+}
 
-const marqueeImages = [
-  "https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif",
-  "https://motionsites.ai/assets/hero-codenest-preview-Cgppc2qV.gif",
-  "https://motionsites.ai/assets/hero-vex-ventures-preview-BczMFIiw.gif",
-  "https://motionsites.ai/assets/hero-stellar-ai-v2-preview-DjvxjG3C.gif",
-  "https://motionsites.ai/assets/hero-asme-preview-B_nGDnTP.gif",
-  "https://motionsites.ai/assets/hero-transform-data-preview-Cx5OU29N.gif",
-  "https://motionsites.ai/assets/hero-vitara-preview-Cjz2QYyU.gif",
-  "https://motionsites.ai/assets/hero-terra-preview-BFjrCr7T.gif",
-  "https://motionsites.ai/assets/hero-skyelite-preview-DHaZIgUv.gif",
-  "https://motionsites.ai/assets/hero-aethera-preview-DknSlcTa.gif",
-  "https://motionsites.ai/assets/hero-designpro-preview-D8c5_een.gif",
-  "https://motionsites.ai/assets/hero-stellar-ai-preview-D3HL6bw1.gif",
-  "https://motionsites.ai/assets/hero-xportfolio-preview-D4A8maiC.gif",
-  "https://motionsites.ai/assets/hero-orbit-web3-preview-BXt4OttD.gif",
-  "https://motionsites.ai/assets/hero-nexora-preview-cx5HmUgo.gif",
-  "https://motionsites.ai/assets/hero-evr-ventures-preview-DZxeVFEX.gif",
-  "https://motionsites.ai/assets/hero-planet-orbit-preview-DWAP8Z1P.gif",
-  "https://motionsites.ai/assets/hero-new-era-preview-CocuDUm9.gif",
-  "https://motionsites.ai/assets/hero-wealth-preview-B70idl_u.gif",
-  "https://motionsites.ai/assets/hero-luminex-preview-CxOP7ce6.gif",
-  "https://motionsites.ai/assets/hero-celestia-preview-0yO3jXO8.gif",
-];
-
-const services = [
-  {
-    number: "01",
-    name: "3D Modeling",
-    description:
-      "Creation of detailed objects, characters, or environments tailored to specific client needs, ideal for games, products, and visualizations.",
-  },
-  {
-    number: "02",
-    name: "Rendering",
-    description:
-      "High-quality, photorealistic renders that showcase designs with custom lighting, textures, and materials to bring concepts to life.",
-  },
-  {
-    number: "03",
-    name: "Motion Design",
-    description:
-      "Dynamic animations and motion graphics that add energy and storytelling to brands, products, and digital experiences.",
-  },
-  {
-    number: "04",
-    name: "Branding",
-    description:
-      "Crafting cohesive visual identities -- from logos to full brand systems -- that communicate a clear and memorable presence.",
-  },
-  {
-    number: "05",
-    name: "Web Design",
-    description:
-      "Designing clean, modern, and conversion-focused websites with attention to layout, typography, and user experience.",
-  },
-];
-
-const projects = [
-  {
-    number: "01",
-    name: "Nextlevel Studio",
-    category: "Client",
-    images: [
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055344_5eff02e0-87a5-41ce-b64f-eb08da8f33db.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055431_11d841fd-8b41-46a5-82e4-b04f2407a7d8.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055451_e317bf2d-28d4-48cc-86b0-6f72f25b6327.png&w=1280&q=85",
-    ],
-  },
-  {
-    number: "02",
-    name: "Aura Brand Identity",
-    category: "Personal",
-    images: [
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055654_911201c5-36d9-4bc6-bac7-331adfce159f.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055753_adc5dcbd-a8e6-49c0-b43a-9b030d835cea.png&w=1280&q=85",
-    ],
-  },
-  {
-    number: "03",
-    name: "Solaris Digital",
-    category: "Client",
-    images: [
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055759_963cfb0b-4bd1-4b0f-9d0a-09bd6cf95b2f.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_060108_438f781a-9846-4dcc-89ab-c4e6cb830f5b.png&w=1280&q=85",
-      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85",
-    ],
-  },
-];
-
-type FadeInProps = {
-  children: ReactNode;
-  as?: keyof JSX.IntrinsicElements;
-  className?: string;
-  delay?: number;
-  duration?: number;
-  x?: number;
-  y?: number;
-  style?: CSSProperties;
-};
-
-function FadeIn({
+function Reveal({
   children,
-  as = "div",
   className = "",
   delay = 0,
-  duration = 0.7,
-  x = 0,
-  y = 30,
-  style,
-}: FadeInProps) {
-  const MotionTag =
-    (motion as never as Record<string, typeof motion.div>)[as] ?? motion.div;
-
-  return (
-    <MotionTag
-      initial={{ opacity: 0, x, y }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: "50px", amount: 0 }}
-      transition={{ delay, duration, ease: [0.25, 0.1, 0.25, 1] }}
-      className={className}
-      style={style}
-    >
-      {children}
-    </MotionTag>
-  );
-}
-
-function ContactButton({ className = "" }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      className={`rounded-full px-8 py-3 text-xs font-medium uppercase tracking-widest text-white outline outline-2 outline-offset-[-3px] outline-white sm:px-10 sm:py-3.5 sm:text-sm md:px-12 md:py-4 md:text-base ${className}`}
-      style={{
-        background:
-          "linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)",
-        boxShadow:
-          "0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset",
-      }}
-    >
-      Contact Me
-    </button>
-  );
-}
-
-function LiveProjectButton() {
-  return (
-    <button
-      type="button"
-      className="rounded-full border-2 border-[#D7E2EA] px-8 py-3 text-sm font-medium uppercase tracking-widest text-[#D7E2EA] transition-colors hover:bg-[#D7E2EA]/10 sm:px-10 sm:py-3.5 sm:text-base"
-    >
-      Live Project
-    </button>
-  );
-}
-
-type MagnetProps = {
-  children: ReactNode;
-  padding?: number;
-  strength?: number;
-  activeTransition?: string;
-  inactiveTransition?: string;
+}: {
+  children: React.ReactNode;
   className?: string;
-};
-
-function Magnet({
-  children,
-  padding = 150,
-  strength = 3,
-  activeTransition = "transform 0.3s ease-out",
-  inactiveTransition = "transform 0.6s ease-in-out",
-  className = "",
-}: MagnetProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState("translate3d(0px, 0px, 0px)");
-  const [transition, setTransition] = useState(inactiveTransition);
-
-  const updatePosition = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect();
-
-    if (!rect) {
-      return;
-    }
-
-    const isNear =
-      event.clientX >= rect.left - padding &&
-      event.clientX <= rect.right + padding &&
-      event.clientY >= rect.top - padding &&
-      event.clientY <= rect.bottom + padding;
-
-    if (!isNear) {
-      setTransition(inactiveTransition);
-      setTransform("translate3d(0px, 0px, 0px)");
-      return;
-    }
-
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const x = (event.clientX - centerX) / strength;
-    const y = (event.clientY - centerY) / strength;
-
-    setTransition(activeTransition);
-    setTransform(`translate3d(${x}px, ${y}px, 0px)`);
-  };
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div
-      ref={ref}
+    <motion.div
       className={className}
-      onMouseMove={updatePosition}
-      onMouseLeave={() => {
-        setTransition(inactiveTransition);
-        setTransform("translate3d(0px, 0px, 0px)");
-      }}
-      style={{ transform, transition, willChange: "transform" }}
+      initial={reduceMotion ? false : { opacity: 0, y: 32 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.75, delay, ease }}
     >
       {children}
+    </motion.div>
+  );
+}
+
+function SectionLabel({ index, children }: { index: string; children: React.ReactNode }) {
+  return (
+    <div className="section-label">
+      <span>{index}</span>
+      <span>{children}</span>
     </div>
   );
 }
 
-function HeroSection() {
-  return (
-    <section className="relative flex h-screen flex-col overflow-x-clip bg-[#0C0C0C]">
-      <FadeIn
-        as="nav"
-        delay={0}
-        y={-20}
-        className="relative z-30 flex justify-between px-6 pt-6 text-sm font-medium uppercase tracking-wider text-[#D7E2EA] md:px-10 md:pt-8 md:text-lg lg:text-[1.4rem]"
-      >
-        {["About", "Price", "Projects", "Contact"].map((item) => (
-          <a key={item} href={`#${item.toLowerCase()}`} className="transition-opacity duration-200 hover:opacity-70">
-            {item}
-          </a>
-        ))}
-      </FadeIn>
-
-      <FadeIn as="div" delay={0.15} y={40} className="relative z-20 mt-6 overflow-hidden sm:mt-4 md:-mt-5">
-        <h1 className="hero-heading w-full whitespace-nowrap text-[14vw] font-black uppercase leading-none tracking-tight sm:text-[15vw] md:text-[16vw] lg:text-[17.5vw]">
-          Hi, i&apos;m jack
-        </h1>
-      </FadeIn>
-
-      <FadeIn
-        delay={0.6}
-        y={30}
-        className="absolute left-1/2 top-1/2 z-10 w-[280px] -translate-x-1/2 -translate-y-1/2 sm:bottom-0 sm:top-auto sm:w-[360px] sm:translate-y-0 md:w-[440px] lg:w-[520px]"
-      >
-        <Magnet padding={150} strength={3} activeTransition="transform 0.3s ease-out" inactiveTransition="transform 0.6s ease-in-out">
-          <img src={heroPortrait} alt="Jack 3D creator portrait" className="block w-full select-none" draggable={false} />
-        </Magnet>
-      </FadeIn>
-
-      <div className="relative z-30 mt-auto flex items-end justify-between px-6 pb-7 sm:pb-8 md:px-10 md:pb-10">
-        <FadeIn as="p" delay={0.35} y={20} className="max-w-[160px] text-[clamp(0.75rem,1.4vw,1.5rem)] font-light uppercase leading-snug tracking-wide text-[#D7E2EA] sm:max-w-[220px] md:max-w-[260px]">
-          a 3d creator driven by crafting striking and unforgettable projects
-        </FadeIn>
-        <FadeIn delay={0.5} y={20}>
-          <ContactButton />
-        </FadeIn>
-      </div>
-    </section>
-  );
-}
-
-function MarqueeRow({ images, direction }: { images: string[]; direction: "right" | "left" }) {
-  const tripledImages = [...images, ...images, ...images];
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [offset, setOffset] = useState(0);
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sectionTop = sectionRef.current?.offsetTop ?? 0;
-      setOffset((window.scrollY - sectionTop + window.innerHeight) * 0.3);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const translateX =
-    direction === "right" ? offset - 200 : -(offset - 200);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const links = [
+    ["作品", "#work"],
+    ["能力", "#capabilities"],
+    ["关于", "#about"],
+    ["联系", "#contact"],
+  ];
 
   return (
-    <div ref={sectionRef} className="flex gap-3" style={{ transform: `translateX(${translateX}px)`, willChange: "transform" }}>
-      {tripledImages.map((image, index) => (
-        <img
-          key={`${image}-${index}`}
-          src={image}
-          alt=""
-          className="h-[270px] w-[420px] shrink-0 rounded-2xl object-cover"
-          loading="lazy"
-        />
-      ))}
-    </div>
+    <>
+      <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+        <a className="brand-mark" href="#top" aria-label="返回首页">
+          LI<span>®</span>
+        </a>
+
+        <nav className="desktop-nav" aria-label="主导航">
+          {links.map(([label, href]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <a className="header-contact" href={`mailto:${profile.email}`}>
+          联系我
+          <ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" />
+        </a>
+
+        <button
+          className="menu-button"
+          type="button"
+          aria-label="打开导航"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+          title="打开导航"
+        >
+          <Menu size={22} aria-hidden="true" />
+        </button>
+      </header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="mobile-menu-top">
+              <span>LI / PORTFOLIO</span>
+              <button
+                type="button"
+                aria-label="关闭导航"
+                onClick={() => setMenuOpen(false)}
+                title="关闭导航"
+              >
+                <X size={24} aria-hidden="true" />
+              </button>
+            </div>
+            <nav aria-label="移动端导航">
+              {links.map(([label, href], index) => (
+                <motion.a
+                  key={href}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + index * 0.06, ease }}
+                >
+                  <span>0{index + 1}</span>
+                  {label}
+                </motion.a>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
-function MarqueeSection() {
+function HeroArtwork() {
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const rawY = useTransform(scrollYProgress, [0, 0.18], [0, 90]);
+  const y = useSpring(rawY, { stiffness: 100, damping: 24 });
+
   return (
-    <section className="overflow-hidden bg-[#0C0C0C] pb-10 pt-24 sm:pt-32 md:pt-40">
-      <div className="flex flex-col gap-3">
-        <MarqueeRow images={marqueeImages.slice(0, 11)} direction="right" />
-        <MarqueeRow images={marqueeImages.slice(11)} direction="left" />
+    <motion.div className="hero-art" style={reduceMotion ? undefined : { y }} aria-hidden="true">
+      <motion.img
+        className="hero-art-back"
+        src={getAssetPath(projects[2].image)}
+        alt=""
+        initial={reduceMotion ? false : { opacity: 0, x: 70, rotate: 2 }}
+        animate={reduceMotion ? undefined : { opacity: 1, x: 0, rotate: -4 }}
+        transition={{ duration: 1, delay: 0.45, ease }}
+      />
+      <motion.img
+        className="hero-art-front"
+        src={getAssetPath(projects[0].image)}
+        alt=""
+        initial={reduceMotion ? false : { opacity: 0, y: 70, rotate: -3 }}
+        animate={reduceMotion ? undefined : { opacity: 1, y: 0, rotate: 3 }}
+        transition={{ duration: 1, delay: 0.3, ease }}
+      />
+      <motion.div
+        className="hero-orbit"
+        animate={reduceMotion ? undefined : { rotate: 360 }}
+        transition={{ duration: 22, ease: "linear", repeat: Infinity }}
+      >
+        <span>DESIGN · SYSTEM · EXPERIENCE ·</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function Hero() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <section id="top" className="hero-section">
+      <div className="hero-kicker">
+        <span>PORTFOLIO / 2026</span>
+        <span>{profile.location}</span>
       </div>
+
+      <motion.h1
+        initial={reduceMotion ? false : { opacity: 0, y: 54 }}
+        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.12, ease }}
+      >
+        <span>{profile.name}</span>
+        <small>{profile.title}</small>
+      </motion.h1>
+
+      <HeroArtwork />
+
+      <motion.div
+        className="hero-copy"
+        initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.55, ease }}
+      >
+        <p>{profile.statement}</p>
+        <a href="#work">
+          查看代表作品
+          <ArrowDown size={18} aria-hidden="true" />
+        </a>
+      </motion.div>
+
+      <div className="hero-index">01 / 05</div>
     </section>
   );
 }
 
-function AnimatedCharacter({
-  character,
-  index,
-  total,
-  progress,
-}: {
-  character: string;
-  index: number;
-  total: number;
-  progress: ReturnType<typeof useScroll>["scrollYProgress"];
-}) {
-  const start = index / total;
-  const end = Math.min(start + 0.18, 1);
-  const opacity = useTransform(progress, [start, end], [0.2, 1]);
-  const displayCharacter = character === " " ? "\u00A0" : character;
-
+function ProofStrip() {
   return (
-    <span className="relative inline-block">
-      <span className="opacity-0">{displayCharacter}</span>
-      <motion.span className="absolute inset-0" style={{ opacity }}>
-        {displayCharacter}
-      </motion.span>
-    </span>
+    <section className="proof-strip" aria-label="经验概览">
+      {experienceStats.map((stat) => (
+        <div key={stat.label}>
+          <strong>{stat.value}</strong>
+          <span>{stat.label}</span>
+        </div>
+      ))}
+    </section>
   );
 }
 
-function AnimatedText({ text }: { text: string }) {
-  const paragraphRef = useRef<HTMLParagraphElement | null>(null);
+function ProjectShowcase({
+  project,
+  onOpen,
+}: {
+  project: PortfolioProject;
+  onOpen: (project: PortfolioProject) => void;
+}) {
+  const figureRef = useRef<HTMLElement | null>(null);
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: paragraphRef,
-    offset: ["start 0.8", "end 0.2"],
+    target: figureRef,
+    offset: ["start end", "end start"],
   });
-  const characters = Array.from(text);
+  const rawY = useTransform(scrollYProgress, [0, 1], [-24, 24]);
+  const imageY = useSpring(rawY, { stiffness: 90, damping: 24 });
 
   return (
-    <p
-      ref={paragraphRef}
-      className="max-w-[560px] text-center text-[clamp(1rem,2vw,1.35rem)] font-medium leading-relaxed text-[#D7E2EA]"
-    >
-      {characters.map((character, index) => (
-        <AnimatedCharacter
-          key={`${character}-${index}`}
-          character={character}
-          index={index}
-          total={characters.length}
-          progress={scrollYProgress}
+    <article className={`project-showcase accent-${project.accent}`}>
+      <div className="project-meta">
+        <span>{project.index}</span>
+        <span>{project.sector}</span>
+        <span>{project.year}</span>
+      </div>
+
+      <Reveal className="project-title-wrap">
+        <h3>{project.title}</h3>
+        <p>{project.summary}</p>
+      </Reveal>
+
+      <motion.figure ref={figureRef} className="project-figure" whileHover={reduceMotion ? undefined : { y: -6 }}>
+        <motion.img
+          src={getAssetPath(project.image)}
+          alt={`${project.title}项目界面预览`}
+          style={reduceMotion ? undefined : { y: imageY }}
+          loading="lazy"
         />
+        <figcaption>
+          <span>{project.role}</span>
+          <button type="button" onClick={() => onOpen(project)}>
+            查看案例
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </button>
+        </figcaption>
+      </motion.figure>
+
+      <div className="project-tags" aria-label="项目关键词">
+        {project.tags.map((tag) => (
+          <span key={tag}>{tag}</span>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function WorkSection({ onOpen }: { onOpen: (project: PortfolioProject) => void }) {
+  return (
+    <section id="work" className="work-section">
+      <div className="section-heading">
+        <SectionLabel index="02">SELECTED WORK</SectionLabel>
+        <Reveal>
+          <h2>代表作品</h2>
+        </Reveal>
+        <p>从业务理解、体验策略到视觉落地，选择三个能说明工作方法的项目。</p>
+      </div>
+
+      {projects.map((project) => (
+        <ProjectShowcase key={project.id} project={project} onOpen={onOpen} />
       ))}
-    </p>
+    </section>
+  );
+}
+
+function CapabilitiesSection() {
+  return (
+    <section id="capabilities" className="capabilities-section">
+      <SectionLabel index="03">CAPABILITIES</SectionLabel>
+      <Reveal className="capabilities-intro">
+        <h2>不只把页面做好看，<br />也把复杂协作变清楚。</h2>
+        <p>{profile.summary}</p>
+      </Reveal>
+
+      <div className="capability-list">
+        {capabilities.map((item, index) => (
+          <Reveal key={item.index} className="capability-row" delay={index * 0.06}>
+            <span className="capability-index">{item.index}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <span>{item.english}</span>
+            </div>
+            <p>{item.description}</p>
+            <ArrowRight size={24} strokeWidth={1.5} aria-hidden="true" />
+          </Reveal>
+        ))}
+      </div>
+    </section>
   );
 }
 
 function AboutSection() {
   return (
-    <section id="about" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0C0C0C] px-5 py-20 sm:px-8 md:px-10">
-      {aboutImages.map((image) => (
-        <FadeIn
-          key={image.src}
-          delay={image.delay}
-          duration={0.9}
-          x={image.x}
-          y={0}
-          className={`absolute z-0 ${image.className}`}
-        >
-          <img src={image.src} alt="" className="w-full select-none" loading="lazy" draggable={false} />
-        </FadeIn>
-      ))}
+    <section id="about" className="about-section">
+      <SectionLabel index="04">ABOUT / EXPERIENCE</SectionLabel>
 
-      <div className="relative z-10 flex flex-col items-center gap-10 sm:gap-14 md:gap-16">
-        <FadeIn as="h2" delay={0} y={40} className="hero-heading text-center text-[clamp(3rem,12vw,160px)] font-black uppercase leading-none tracking-tight">
-          About me
-        </FadeIn>
+      <div className="about-grid">
+        <Reveal className="about-statement">
+          <span>DESIGN IS HOW COMPLEXITY BECOMES CLEAR.</span>
+          <h2>{profile.statement}</h2>
+        </Reveal>
 
-        <div className="flex flex-col items-center gap-16 sm:gap-20 md:gap-24">
-          <AnimatedText text="With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let's build something incredible together!" />
-          <ContactButton />
+        <Reveal className="about-copy" delay={0.08}>
+          <p>{profile.summary}</p>
+          <p>
+            我擅长进入信息密度高、协作链路长的项目，先把问题和优先级说清楚，再建立可以持续演进的界面系统。
+          </p>
+          <a href={`mailto:${profile.email}`}>
+            讨论一个项目
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </Reveal>
+      </div>
+
+      <div className="experience-band">
+        <div>
+          <span>NOW</span>
+          <strong>UI DESIGN LEAD</strong>
+          <p>设计管理 / 复杂业务 / 跨端体验</p>
+        </div>
+        <div>
+          <span>09Y</span>
+          <strong>PRODUCT & UI DESIGN</strong>
+          <p>教育 / 气象 / 数据可视化</p>
         </div>
       </div>
     </section>
   );
 }
 
-function ServicesSection() {
-  return (
-    <section id="price" className="rounded-t-[40px] bg-white px-5 py-20 text-[#0C0C0C] sm:rounded-t-[50px] sm:px-8 sm:py-24 md:rounded-t-[60px] md:px-10 md:py-32">
-      <FadeIn as="h2" y={40} className="mb-16 text-center text-[clamp(3rem,12vw,160px)] font-black uppercase leading-none tracking-tight sm:mb-20 md:mb-28">
-        Services
-      </FadeIn>
+function ContactSection() {
+  const [copied, setCopied] = useState(false);
 
-      <div className="mx-auto max-w-5xl">
-        {services.map((service, index) => (
-          <FadeIn
-            key={service.number}
-            delay={index * 0.1}
-            className="grid gap-6 border-t border-[rgba(12,12,12,0.15)] py-8 last:border-b sm:grid-cols-[0.42fr_1fr] sm:items-center sm:gap-8 sm:py-10 md:py-12"
-          >
-            <span className="text-[clamp(3rem,10vw,140px)] font-black leading-none text-[#0C0C0C]">
-              {service.number}
-            </span>
-            <div>
-              <h3 className="text-[clamp(1rem,2.2vw,2.1rem)] font-medium uppercase">
-                {service.name}
-              </h3>
-              <p className="mt-4 max-w-2xl text-[clamp(0.85rem,1.6vw,1.25rem)] font-light leading-relaxed opacity-60">
-                {service.description}
-              </p>
-            </div>
-          </FadeIn>
-        ))}
+  const copyEmail = async () => {
+    await navigator.clipboard.writeText(profile.email);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <footer id="contact" className="contact-section">
+      <SectionLabel index="05">CONTACT</SectionLabel>
+
+      <Reveal className="contact-content">
+        <p>{profile.availability}</p>
+        <h2>一起做点<br />有意思的。</h2>
+        <div className="contact-actions">
+          <a href={`mailto:${profile.email}`}>
+            <Mail size={20} aria-hidden="true" />
+            发邮件给我
+          </a>
+          <button type="button" onClick={copyEmail}>
+            {copied ? <Check size={20} aria-hidden="true" /> : <Copy size={20} aria-hidden="true" />}
+            {copied ? "已复制" : "复制邮箱"}
+          </button>
+        </div>
+      </Reveal>
+
+      <div className="footer-meta">
+        <span>{profile.email}</span>
+        <span>{profile.location}</span>
+        <span>© 2026 LI</span>
       </div>
-    </section>
+    </footer>
   );
 }
 
-function ProjectCard({
+function ProjectDialog({
   project,
-  index,
-  totalCards,
+  onClose,
 }: {
-  project: (typeof projects)[number];
-  index: number;
-  totalCards: number;
+  project: PortfolioProject | null;
+  onClose: () => void;
 }) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start end", "end start"],
-  });
-  const targetScale = 1 - (totalCards - 1 - index) * 0.03;
-  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
+  useEffect(() => {
+    if (!project) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [project, onClose]);
 
   return (
-    <div ref={cardRef} className="relative h-[85vh]">
-      <motion.article
-        className="sticky rounded-[40px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:rounded-[50px] sm:p-6 md:rounded-[60px] md:p-8"
-        style={{
-          top: `calc(6rem + ${index * 28}px)`,
-          scale,
-        }}
-      >
-        <div className="flex flex-col gap-6 pb-6 md:flex-row md:items-center md:justify-between">
-          <div className="grid gap-3 md:grid-cols-[auto_auto_auto] md:items-end md:gap-8">
-            <span className="text-[clamp(3rem,10vw,140px)] font-black leading-none text-[#D7E2EA]">
-              {project.number}
-            </span>
-            <span className="pb-2 text-sm font-medium uppercase tracking-widest text-[#D7E2EA]/70 md:text-base">
-              {project.category}
-            </span>
-            <h3 className="pb-1 text-[clamp(1.7rem,4.5vw,4.6rem)] font-black uppercase leading-none tracking-tight text-[#D7E2EA]">
-              {project.name}
-            </h3>
-          </div>
-          <LiveProjectButton />
-        </div>
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          className="project-dialog-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <motion.article
+            className="project-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-dialog-title"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ duration: 0.55, ease }}
+          >
+            <div className="dialog-topbar">
+              <span>{project.index} / {project.sector}</span>
+              <button type="button" onClick={onClose} aria-label="关闭案例" title="关闭案例">
+                <X size={24} aria-hidden="true" />
+              </button>
+            </div>
 
-        <div className="grid gap-4 md:grid-cols-[40%_60%]">
-          <div className="grid gap-4">
-            <img
-              src={project.images[0]}
-              alt={`${project.name} detail one`}
-              className="h-[clamp(130px,16vw,230px)] w-full rounded-[40px] object-cover sm:rounded-[50px] md:rounded-[60px]"
-              loading="lazy"
-            />
-            <img
-              src={project.images[1]}
-              alt={`${project.name} detail two`}
-              className="h-[clamp(160px,22vw,340px)] w-full rounded-[40px] object-cover sm:rounded-[50px] md:rounded-[60px]"
-              loading="lazy"
-            />
-          </div>
-          <img
-            src={project.images[2]}
-            alt={`${project.name} main project`}
-            className="h-[clamp(310px,39vw,586px)] w-full rounded-[40px] object-cover sm:rounded-[50px] md:rounded-[60px]"
-            loading="lazy"
-          />
-        </div>
-      </motion.article>
-    </div>
-  );
-}
+            <div className="dialog-hero">
+              <div>
+                <span>{project.year} · {project.role}</span>
+                <h2 id="project-dialog-title">{project.title}</h2>
+                <p>{project.summary}</p>
+              </div>
+              <img src={getAssetPath(project.image)} alt={`${project.title}项目全景`} />
+            </div>
 
-function ProjectsSection() {
-  return (
-    <section id="projects" className="relative z-10 -mt-10 rounded-t-[40px] bg-[#0C0C0C] px-5 py-20 sm:-mt-12 sm:rounded-t-[50px] sm:px-8 sm:py-24 md:-mt-14 md:rounded-t-[60px] md:px-10 md:py-32">
-      <FadeIn as="h2" y={40} className="hero-heading mb-14 text-center text-[clamp(3rem,12vw,160px)] font-black uppercase leading-none tracking-tight sm:mb-20">
-        Project
-      </FadeIn>
-
-      <div className="mx-auto max-w-[1500px]">
-        {projects.map((project, index) => (
-          <ProjectCard
-            key={project.number}
-            project={project}
-            index={index}
-            totalCards={projects.length}
-          />
-        ))}
-      </div>
-    </section>
+            <div className="dialog-details">
+              <section>
+                <span>CHALLENGE</span>
+                <h3>项目挑战</h3>
+                <p>{project.challenge}</p>
+              </section>
+              <section>
+                <span>APPROACH</span>
+                <h3>设计方法</h3>
+                <ol>
+                  {project.approach.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
+              <section>
+                <span>OUTCOME</span>
+                <h3>交付结果</h3>
+                <p>{project.outcome}</p>
+              </section>
+            </div>
+          </motion.article>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
 function App() {
+  const [activeProject, setActiveProject] = useState<PortfolioProject | null>(null);
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#0C0C0C] font-sans text-[#D7E2EA]">
-      <HeroSection />
-      <MarqueeSection />
-      <AboutSection />
-      <ServicesSection />
-      <ProjectsSection />
-    </main>
+    <div className="site-shell">
+      <Header />
+      <main>
+        <Hero />
+        <ProofStrip />
+        <WorkSection onOpen={setActiveProject} />
+        <CapabilitiesSection />
+        <AboutSection />
+      </main>
+      <ContactSection />
+      <ProjectDialog project={activeProject} onClose={() => setActiveProject(null)} />
+    </div>
   );
 }
 
